@@ -7,3 +7,31 @@
 - 2026-12-16 | Step 2.6 | MIT; Apple footage and audio excluded. No NO-GO. Ticked.
 - 2026-12-16 | Step 2.5 | WAITING FOR OWNER: the render command needs clang++ and none was found on drives C, D, E (search of F stopped unfinished). No downloads made. Spike not run, no success claimed.
 - 2026-12-16 | Step 2.7 | NO-GO (Step 2.2: 0 Windows issues, 3 needed). First NO-GO result; no other candidate in the shortlist.
+- 2026-12-16 | Step 2.5 | Spike passed (from Git Bash). Details below. Ticked.
+
+## Step 2.5 spike log (2026-12-16)
+
+Tools, added to PATH only inside each command: llvm-mingw 20261215 ucrt x86_64 (clang 23.1.8, `../tools/llvm/.../bin`) and `D:\studio_media\tools\ffmpeg\bin`. Study extracted with `python styles.py extract 503` (parent 839fc73) into `work/study-503` (ignored by git).
+
+1. Git Bash, unchanged source: `bash run.sh --preview 76` -> `Incorrect RGB byte count at frame 76.` exit 1 (32 s with build).
+2. Extensionless `render`: did NOT fail. The build produced `src/126/render.exe`; `mv "$tmp/render" render` and Python starting `.../render` both worked.
+3. `./render.exe a 1024 576 76 1 > raw76.bin` in a shell without llvm `bin` on PATH: `error while loading shared libraries: libunwind.dll: cannot open shared object file` exit 127.
+4. Same with llvm `bin` on PATH: 1774561 bytes, expected 1769472; 5089 extra, 5089 CRLF pairs, 0 bare LF. The text-mode stdout corruption is real.
+5. Fix, `src/126/main.cpp` only (extracted copy):
+
+   ```cpp
+   // after #include <cstring>
+   #ifdef _WIN32
+   #include <fcntl.h>
+   #include <io.h>
+   #endif
+   // first statement of main()
+   #ifdef _WIN32
+    _setmode(_fileno(stdout),_O_BINARY);
+   #endif
+   ```
+6. `bash run.sh --preview 76` -> `src\126\scratch\c-076.png`, exit 0, 19 s with build. PNG 1024x576 rgb24, 1004347 bytes. Raw output now exactly 1769472 bytes. Picture opened: a recognisable scene, not garbage (quality is for the owner to judge).
+7. `bash run.sh --start 72 --frames 24 --output short.mp4 --title "Windows spike"` -> exit 0, 72 s with build. h264, 1024x576, yuv420p, bt709, 24/1, 24 frames, 1.000000 s, 1765906 bytes, sha256 b60be07826dc925d3f0f300c537b969d504811d1d31dfea80530ea3ef765ff23.
+8. PowerShell, fixed source: `python tools\print_study.py 126c --preview 76` -> exit 1. `bash` is `WindowsApps\bash.exe` (WSL): `execvpe(/bin/bash) failed: No such file or directory`, then `CalledProcessError: Command '['bash', 'build.sh']' returned non-zero exit status 1.` NOT fixed: success is from Git Bash only.
+
+Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in the user's own program), other studies, other compilers.
