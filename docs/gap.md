@@ -62,7 +62,7 @@ subprocess.CalledProcessError: Command '['bash', 'build.sh']' returned non-zero 
 exit 1
 ```
 
-Tools on this PC: `c++`, `clang++`, `g++`, `cl`, `ffmpeg`, `ffprobe` are not on PATH. A search of the drives for compiler names found no C++ compiler (only `tcc.exe`, a C compiler inside a Python package). Two FFmpeg builds exist off PATH: Krita's (8.0.1, no `libx264`) and `D:\studio_media\tools\ffmpeg\bin` (with `ffprobe`, `libx264`, `png` and `aac`). The second one is enough for the parent. So only a C++ compiler is missing.
+Tools on this PC: `c++`, `clang++`, `g++`, `cl`, `ffmpeg`, `ffprobe` are not on PATH. A search of drives C, D and E for compiler names (drive F was stopped before it finished) found no C++ compiler (only `tcc.exe`, a C compiler inside a Python package). Two FFmpeg builds exist off PATH: Krita's (8.0.1, no `libx264`) and `D:\studio_media\tools\ffmpeg\bin` (with `ffprobe`, `libx264`, `png` and `aac`). The second one is enough for the parent. So only a C++ compiler is missing.
 
 Result of Step 2.4: the quick-start does not work, so no NO-GO from this step. Both failures are missing or misdirected tools. They are not yet evidence of a fault in the parent's code.
 
