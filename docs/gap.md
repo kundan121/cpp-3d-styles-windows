@@ -89,3 +89,7 @@ Not reproduced (read from source only, needs a compiler):
 **NO-GO**
 
 The shortlist has no other row with five "yes" answers, so there is no next candidate. No launch deadline is set.
+
+## Owner override (2026-12-16)
+
+The owner was asked in chat and chose to build despite the NO-GO above. The finding does not change: 0 issues ask for Windows support.
