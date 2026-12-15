@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "description": "Windows build of cpp-3d-styles study rendering (community build, not affiliated)",
+  "homepage": "https://github.com/YOU/cpp-3d-styles-windows",
+  "license": "MIT",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/YOU/cpp-3d-styles-windows/releases/download/v0.1.0/cpp3d-windows-x64.zip",
+      "hash": "SHA256_FROM_THE_WORKFLOW_LOG"
+    }
+  },
+  "bin": "cpp3d.exe"
+}

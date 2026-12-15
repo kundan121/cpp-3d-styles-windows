@@ -44,4 +44,7 @@ Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in th
 | `execvpe(/bin/bash) failed: No such file or directory` (PowerShell) | run.sh and build.sh are Bash scripts; `bash` is the WSL launcher | `bash`, `.sh` | Build from Python without Bash |
 | `build.sh: line 6: clang++: command not found` | No C++ compiler installed | A native build needs a compiler | Users edit and compile C++, so a compiler stays required; the tool says which one is missing |
 | `Incorrect RGB byte count at frame 76.` | Windows opens stdout in text mode and writes each byte 10 as 13 10 | none | Set stdout to binary mode |
-| `libunwind.dll: cannot open shared object file` | llvm-mingw links its runtime as a DLL from its own bin folder | none | Link statically (to be tested) |
+| `libunwind.dll: cannot open shared object file` | llvm-mingw links its runtime as a DLL from its own bin folder | none | Link statically (tested) |
+| `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` (`styles.py code 503` into a pipe; found by the parent's tests) | A redirected stdout uses cp1252 | `cp1252`, `charmap` | Print UTF-8 on Windows |
+| `returned non-zero exit status 3221225725` (studies 168, 175, 182, 189; found by the sweep) | Stack overflow: 1 MiB default stack on Windows, 8 MiB on Linux and macOS | none | Link with an 8 MiB stack |
+| `redefinition of 'access' as different kind of symbol` (studies 196, 203, 210, 217; found by the sweep) | The Windows C headers declare the POSIX name `access` | none | Compile with `-DNO_OLDNAMES` |

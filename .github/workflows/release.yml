@@ -1,0 +1,43 @@
+# Not run yet: it needs the owner's fork (branch windows-support) and this repository on GitHub.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out this repository
+        uses: actions/checkout@v4
+        with:
+          path: sibling
+      - name: Check out the fork
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/cpp-3d-styles
+          ref: windows-support
+          path: fork
+          sparse-checkout: skills/code-to-video-cpp/scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Build cpp3d.exe
+        run: |
+          python -m pip install pyinstaller
+          pyinstaller --onefile -n cpp3d fork/skills/code-to-video-cpp/scripts/windows.py
+          dist/cpp3d.exe --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Zip and print the SHA-256
+        run: |
+          Copy-Item sibling/LICENSE dist/LICENSE
+          Compress-Archive -Path dist/cpp3d.exe, dist/LICENSE -DestinationPath cpp3d-windows-x64.zip
+          (Get-FileHash cpp3d-windows-x64.zip -Algorithm SHA256).Hash
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" cpp3d-windows-x64.zip --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --notes "Community Windows build, not affiliated with petergpt/cpp-3d-styles."
