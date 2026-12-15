@@ -48,3 +48,10 @@ Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in th
 | `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` (`styles.py code 503` into a pipe; found by the parent's tests) | A redirected stdout uses cp1252 | `cp1252`, `charmap` | Print UTF-8 on Windows |
 | `returned non-zero exit status 3221225725` (studies 168, 175, 182, 189; found by the sweep) | Stack overflow: 1 MiB default stack on Windows, 8 MiB on Linux and macOS | none | Link with an 8 MiB stack |
 | `redefinition of 'access' as different kind of symbol` (studies 196, 203, 210, 217; found by the sweep) | The Windows C headers declare the POSIX name `access` | none | Compile with `-DNO_OLDNAMES` |
+- 2026-12-16 | Step B2 | WAITING FOR OWNER: the fork is the owner's. The fixes are on the local branch `windows-support` of ../parent-cpp-3d-styles (6 commits, one per error, head 60e5028). Quick-start runs to the end from PowerShell through cpp3d (not `bash run.sh`). Not ticked.
+- 2026-12-16 | Step B3 | Parent tests on Windows: main 22 run, 1 failure, 1 error; windows-support 22 run, OK. No CI in the parent, so no CI change. Linux not measured; zero Windows failures on the branch. See docs/proof.md. Ticked.
+- 2026-12-16 | Sweep | 646/646 studies built and drew a preview frame (SSIM min 0.795, median 0.982 against 630 stills). Whole films: 2 studies.
+- 2026-12-16 | Step B4 | WAITING FOR OWNER: docs/upstream-pr.md drafted; opening the pull request is the owner's.
+- 2026-12-16 | Step B5 | WAITING FOR OWNER: .github/workflows/release.yml written, NOT run (PyInstaller not installed here; needs fork and public repository).
+- 2026-12-16 | Step B6 | WAITING FOR OWNER: bucket/cpp3d.json written with placeholders YOU and SHA256_FROM_THE_WORKFLOW_LOG; not installable or tested yet. Field names checked (docs/sources.md).
+- 2026-12-16 | Step B7 | BLOCKED BY Step B6 (needs a published release) and the owner's clean machine.
