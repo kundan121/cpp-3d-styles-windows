@@ -35,3 +35,13 @@ Tools, added to PATH only inside each command: llvm-mingw 20261215 ucrt x86_64 (
 8. PowerShell, fixed source: `python tools\print_study.py 126c --preview 76` -> exit 1. `bash` is `WindowsApps\bash.exe` (WSL): `execvpe(/bin/bash) failed: No such file or directory`, then `CalledProcessError: Command '['bash', 'build.sh']' returned non-zero exit status 1.` NOT fixed: success is from Git Bash only.
 
 Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in the user's own program), other studies, other compilers.
+- 2026-12-16 | Step B1 | Every error recorded in docs/gap.md and the spike has a cause (table below). Two have no matching row in the plan's table; they are in plan/OWNER_QUEUE.md for information. Ticked.
+
+## Step B1: causes
+
+| Error | Cause | Plan table row | Fix |
+| --- | --- | --- | --- |
+| `execvpe(/bin/bash) failed: No such file or directory` (PowerShell) | run.sh and build.sh are Bash scripts; `bash` is the WSL launcher | `bash`, `.sh` | Build from Python without Bash |
+| `build.sh: line 6: clang++: command not found` | No C++ compiler installed | A native build needs a compiler | Users edit and compile C++, so a compiler stays required; the tool says which one is missing |
+| `Incorrect RGB byte count at frame 76.` | Windows opens stdout in text mode and writes each byte 10 as 13 10 | none | Set stdout to binary mode |
+| `libunwind.dll: cannot open shared object file` | llvm-mingw links its runtime as a DLL from its own bin folder | none | Link statically (to be tested) |
