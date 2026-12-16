@@ -21,6 +21,7 @@ import unicodedata  # noqa: F401  (same reason)
 import zipfile  # noqa: F401  (same reason)
 
 VERSION = "0.1.0"
+PROG = "cpp3d"  # the command that messages tell the user to run
 PARENT_COMMANDS = ("find", "show", "related", "code", "extract", "sample", "facets")
 SCRIPT_NAMES = ("print_study.py", "render.py")
 
@@ -38,12 +39,17 @@ namespace { struct BinaryStdout { BinaryStdout() { _setmode(_fileno(stdout), _O_
 # -DNO_OLDNAMES: the Windows headers must not declare POSIX names such as access().
 WINDOWS_FLAGS = ["-static", "-Wl,--stack,8388608", "-DNO_OLDNAMES"]
 
-# Every first word found in the parent's build.sh files. Anything else stops the build,
-# so that a new kind of build step is never skipped without a word.
-SCRIPT_WORDS = re.compile(
-    r"^(#|set |cd |mkdir |mv |trap |export TMPDIR=|TMPDIR=|tmp=\$\(mktemp |for |do$|done$|if |fi$|"
-    r"\[\[ |force=|rebuild=|obj=|o=|objects=\(\)|objects\+=|clang\+\+ )"
-)
+# Every command found in the parent's build.sh files. Each command on a line is checked, and
+# anything else stops the build, so that a new kind of build step is never skipped without a word.
+SCRIPT_WORDS = re.compile(r"(set |cd |mkdir |mv |trap |for |done$|fi$|\[\[ |clang\+\+ )")
+# Quoted text, [[ ]] tests and comments are kept whole; group 1 separates two commands.
+SCRIPT_PARTS = re.compile(r"""'[^']*'|"[^"]*"|\\.|\[\[.*?\]\]|(?<!\S)#.*|(;|&&|\|\||\||&)|.""")
+# What may stand in front of a command: keywords and settings of the parent's own variables.
+SCRIPT_PREFIX = re.compile(
+    r"""(?:(?:if|then|do|export)(?:\s+|$)|(?:TMPDIR|tmp|force|rebuild|obj|o|objects)\+?="""
+    r"""(?:\([^()]*\)|"[^"]*"|'[^']*'|[^\s"'()])*(?:\s+|$))*""")
+# The only programs the parent's build.sh files run inside $( ).
+SUBSTITUTIONS = ("dirname", "basename", "mktemp", "awk")
 
 _run = subprocess.run
 
@@ -65,7 +71,7 @@ def find_tool(name, explicit=None, variable=None):
     found = shutil.which(name)
     if not found:
         hint = f" or set {variable}" if variable else ""
-        raise StudyError(f"{name} was not found. Put it on PATH{hint}. Run: cpp3d doctor")
+        raise StudyError(f"{name} was not found. Put it on PATH{hint}. Run: {PROG} doctor")
     return found
 
 
@@ -78,39 +84,63 @@ class Tools:
         return find_tool("clang++", self.clang_option, "CPP3D_CLANG")
 
     def ffmpeg(self, name="ffmpeg"):
-        return find_tool(name, self.ffmpeg_dir)
+        folder = self.ffmpeg_dir
+        if folder and Path(folder).is_file():  # a program was named: look for this one beside it
+            folder = Path(folder).parent
+        return find_tool(name, folder)
+
+
+def script_commands(line):
+    """Split one line of a build.sh into its commands, or return None if it hides one."""
+    parts, start = [], 0
+    for found in SCRIPT_PARTS.finditer(line):
+        if found[0].startswith("#"):
+            line = line[: found.start()]
+            break
+        if found[1]:
+            parts.append(line[start : found.start()])
+            start = found.end()
+    parts.append(line[start:])
+    if "`" in line or any(n not in SUBSTITUTIONS for n in re.findall(r"\$\(\s*([^\s()]*)", line)):
+        return None
+    commands = []
+    for part in parts:
+        part = re.sub(r"\$\([^()]*\)", "X", part.strip())  # the programs were checked above
+        command = part[SCRIPT_PREFIX.match(part).end() :]
+        if command and not SCRIPT_WORDS.match(command):
+            return None
+        commands.append(command)
+    return commands
 
 
 def parse_build_script(text, folder):
     """Return (compiler flags, source file names) for one of the parent's build.sh files."""
     flags, sources, every_source = [], [], False
     for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        if not SCRIPT_WORDS.match(line):
-            raise StudyError(f"Unsupported build step in {folder / 'build.sh'}: {line}")
-        start = line.find("clang++ ")
-        if start < 0:
-            continue
-        words = shlex.split(line[start:].split("&&")[0])[1:]
-        skip = False
-        named = []
-        for word in words:
-            if skip:
-                skip = False
-            elif word == "-o":
-                skip = True
-            elif word.startswith("-"):
-                if word != "-c" and word not in flags:
-                    flags.append(word)
-            elif word.endswith(".cpp"):
-                named.append(word)
-            elif word in ("$source", "$f"):
-                every_source = True
-            elif not (word.endswith(".o") or word == "${objects[@]}"):
-                raise StudyError(f"Unsupported compiler argument in {folder / 'build.sh'}: {word}")
-        sources += [n for n in named if n not in sources]
+        commands = script_commands(line.strip())
+        if commands is None:
+            raise StudyError(f"Unsupported build step in {folder / 'build.sh'}: {line.strip()}")
+        for command in commands:
+            if not command.startswith("clang++ "):
+                continue
+            words = shlex.split(command)[1:]
+            skip = False
+            named = []
+            for word in words:
+                if skip:
+                    skip = False
+                elif word == "-o":
+                    skip = True
+                elif word.startswith("-"):
+                    if word != "-c" and word not in flags:
+                        flags.append(word)
+                elif word.endswith(".cpp"):
+                    named.append(word)
+                elif word in ("$source", "$f"):
+                    every_source = True
+                elif not (word.endswith(".o") or word == "${objects[@]}"):
+                    raise StudyError(f"Unsupported compiler argument in {folder / 'build.sh'}: {word}")
+            sources += [n for n in named if n not in sources]
     if every_source:
         sources = sorted(p.name for p in folder.glob("*.cpp"))
     if not sources:
@@ -227,7 +257,7 @@ def draw_command(exe, spec, first, count):
 def render_second(tools, folder, arguments):
     """Do what a second-subject run.sh does."""
     spec = parse_run_script((folder / "run.sh").read_text(encoding="utf-8"))
-    parser = argparse.ArgumentParser(prog="cpp3d render")
+    parser = argparse.ArgumentParser(prog=f"{PROG} render")
     parser.add_argument("--preview", type=int, help=f"One frame, 0 to {spec['frames'] - 1}")
     args = parser.parse_args(arguments)
     if args.preview is not None and not 0 <= args.preview < spec["frames"]:
@@ -288,8 +318,12 @@ def render(tools, study, arguments):
 
 
 def parent_folder(explicit=None):
-    choice = explicit or os.environ.get("CPP3D_PARENT") or os.getcwd()
-    path = Path(choice)
+    choice = explicit or os.environ.get("CPP3D_PARENT")
+    path = Path(choice or os.getcwd())
+    if not choice and not (path / "styles.py").is_file():
+        beside = Path(__file__).resolve().parent  # in the parent's scripts folder
+        if (beside / "styles.py").is_file():
+            return beside
     if not (path / "styles.py").is_file():
         raise StudyError(f"No styles.py in {path}. Clone petergpt/cpp-3d-styles, then use --parent "
                          "or set CPP3D_PARENT to that folder.")
@@ -330,10 +364,10 @@ def main(argv=None):
     utf8_output()
     argv = list(sys.argv[1:] if argv is None else argv)
     parser = argparse.ArgumentParser(
-        prog="cpp3d", description=__doc__.splitlines()[0],
+        prog=PROG, description=__doc__.splitlines()[0],
         epilog="Commands: doctor | render STUDY_FOLDER [--preview N ...] | "
                + " | ".join(PARENT_COMMANDS) + " (these run the parent's styles.py)")
-    parser.add_argument("--version", action="version", version=f"cpp3d {VERSION}")
+    parser.add_argument("--version", action="version", version=f"{PROG} {VERSION}")
     parser.add_argument("--clang", help="clang++.exe or its folder (or set CPP3D_CLANG)")
     parser.add_argument("--ffmpeg-dir", help="Folder with ffmpeg and ffprobe (or set CPP3D_FFMPEG)")
     parser.add_argument("--parent", help="The cpp-3d-styles checkout (or set CPP3D_PARENT)")
@@ -346,11 +380,11 @@ def main(argv=None):
             return doctor(tools)
         if args.command == "render":
             if not args.rest or args.rest[0].startswith("-"):
-                parser.error("usage: cpp3d render STUDY_FOLDER [options]")
+                parser.error(f"usage: {PROG} render STUDY_FOLDER [options]")
             return render(tools, args.rest[0], args.rest[1:])
         return run_python(parent_folder(args.parent) / "styles.py", [args.command, *args.rest])
     except (StudyError, subprocess.CalledProcessError) as error:
-        print(f"cpp3d: {error}", file=sys.stderr)
+        print(f"{PROG}: {error}", file=sys.stderr)
         return 1
 
 

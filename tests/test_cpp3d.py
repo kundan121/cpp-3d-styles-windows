@@ -77,6 +77,57 @@ def test_unknown_build_step_stops(tmp_path, line):
         cpp3d.parse_build_script(line, tmp_path)
 
 
+@pytest.mark.parametrize("line", [
+    "cd src && python3 gen.py", "mkdir -p scratch; python3 gen.py", "if true; then ./gen.sh; fi",
+    "if ./gen.sh; then", "force=1 ./gen.sh", "obj=$(python3 gen.py)", "set -e || ./gen.sh",
+    "for f in `./gen.sh`; do"])
+def test_unknown_command_after_an_allowed_word_stops(tmp_path, line):
+    with pytest.raises(cpp3d.StudyError):
+        cpp3d.parse_build_script(line + "\nclang++ -O3 main.cpp -o render\n", tmp_path)
+
+
+def test_allowed_compound_lines(tmp_path):
+    text = """if [[ ! -f "$obj" || "$path" -nt "$obj" ]]; then rebuild=1; fi
+[[ "$h" -nt "$o" ]] && force=1  # a comment; with a semicolon
+if [[ $rebuild == 1 ]]; then clang++ -O3 main.cpp -o render; fi
+"""
+    assert cpp3d.parse_build_script(text, tmp_path) == (["-O3"], ["main.cpp"])
+
+
+def test_ffmpeg_option_may_name_the_program(tmp_path):
+    suffix = ".exe" if os.name == "nt" else ""
+    for name in ("ffmpeg", "ffprobe"):
+        (tmp_path / (name + suffix)).write_text("")
+    tools = cpp3d.Tools(ffmpeg_dir=str(tmp_path / ("ffmpeg" + suffix)))
+    assert Path(tools.ffmpeg("ffprobe")).name == "ffprobe" + suffix
+    assert Path(tools.ffmpeg()).name == "ffmpeg" + suffix
+    (tmp_path / ("ffprobe" + suffix)).unlink()
+    with pytest.raises(cpp3d.StudyError):
+        tools.ffmpeg("ffprobe")
+
+
+def test_parent_commands_find_styles_beside_the_script(tmp_path):
+    scripts, elsewhere = tmp_path / "scripts", tmp_path / "elsewhere"
+    scripts.mkdir()
+    elsewhere.mkdir()
+    (scripts / "cpp3d.py").write_bytes(Path(cpp3d.__file__).read_bytes())
+    (scripts / "styles.py").write_text('print("beside")\n', encoding="utf-8")
+    env = {k: v for k, v in os.environ.items() if k != "CPP3D_PARENT"}
+    run = subprocess.run([sys.executable, "-B", str(scripts / "cpp3d.py"), "show", "503"],
+                         cwd=elsewhere, capture_output=True, env=env)
+    assert run.returncode == 0, run.stderr
+    assert b"beside" in run.stdout
+
+
+def test_messages_use_the_program_name(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(cpp3d, "PROG", "python scripts/windows.py")
+    monkeypatch.setattr(cpp3d.shutil, "which", lambda name: None)
+    with pytest.raises(cpp3d.StudyError, match="Run: python scripts/windows.py doctor"):
+        cpp3d.find_tool("ffmpeg")
+    assert cpp3d.main(["render", str(tmp_path)]) == 1
+    assert capsys.readouterr().err.startswith("python scripts/windows.py: ")
+
+
 def test_run_script(tmp_path):
     spec = cpp3d.parse_run_script(RUN_SH)
     assert spec["frames"] == 132 and spec["size"] == (64, 36)
@@ -141,12 +192,18 @@ def test_stdout_is_binary_without_editing_the_source(tmp_path):
 
 
 @native
-def test_second_subject_preview_and_film(tmp_path):
+def test_second_subject_preview_and_film(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANGLE", "1")
+    monkeypatch.setenv("STUDY_CONTROL", "1")
+    monkeypatch.delenv("FINE", raising=False)
     study = tmp_path / "a study"
     study.mkdir()
     loop = NEWLINES.replace("M_PI > 3", "true").replace("#include <cmath>", "#include <cstdlib>").replace(
         "i < 64 * 36 * 3", "i < 64 * 36 * 3 * std::atoi(v[5])")  # v[5] is the frame count
-    (study / "main.cpp").write_text(loop)
+    loop = loop.replace("char** v) {", """char** v) {
+    const char* fine = std::getenv("FINE");
+    if (!fine || std::strcmp(fine, "1") || std::getenv("ANGLE") || std::getenv("STUDY_CONTROL")) return 3;""")
+    (study / "main.cpp").write_text("#include <cstring>\n" + loop)
     (study / "run.sh").write_text(RUN_SH)
     assert cpp3d.main(["render", str(study), "--preview", "5"]) == 0
     assert (study / "preview-5.png").read_bytes().startswith(b"\x89PNG")
@@ -182,3 +239,23 @@ def test_deep_stack_and_posix_names(tmp_path):
     (tmp_path / "build.sh").write_text(SIMPLE)
     cpp3d.build_folder(native_tools(), tmp_path)
     assert subprocess.run([tmp_path / "render.exe"], capture_output=True, check=True).stdout == b"7"
+
+
+# Uses the C++ library, so without -static it would need libc++.dll from the compiler's folder.
+LIBRARY_USE = """#include <cstdio>
+#include <iostream>
+#include <string>
+int main() { std::string s = "ok"; std::cout << s; }
+"""
+
+
+@native
+@pytest.mark.skipif(os.name != "nt", reason="Windows DLL search")
+def test_program_needs_no_compiler_dlls(tmp_path):
+    (tmp_path / "main.cpp").write_text(LIBRARY_USE)
+    (tmp_path / "build.sh").write_text(SIMPLE)
+    cpp3d.build_folder(native_tools(), tmp_path)
+    system = os.environ["SystemRoot"]
+    env = {"SystemRoot": system, "PATH": system + r"\System32"}
+    run = subprocess.run([tmp_path / "render.exe"], capture_output=True, env=env)
+    assert (run.returncode, run.stdout) == (0, b"ok")

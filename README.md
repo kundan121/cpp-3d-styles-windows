@@ -4,7 +4,7 @@
 
 The parent's documented render command needs Bash, and on this PC it failed. `cpp3d` does the same build and render steps from PowerShell and leaves your parent checkout's build scripts and study sources unchanged.
 
-A terminal transcript of a real run ([docs/terminal.txt](docs/terminal.txt), tool paths shortened):
+A terminal transcript of a real run ([docs/terminal.txt](docs/terminal.txt), paths shortened):
 
 ```text
 PS> python cpp3d.py --parent work\cpp-3d-styles extract 503 work\study-503

@@ -26,6 +26,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Test, and check the tag and the fork file
+        run: |
+          python -m pip install pytest
+          python -m pytest -q sibling/tests
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python sibling/tools/release_check.py $env:GITHUB_REF_NAME fork/skills/code-to-video-cpp/scripts/windows.py
+          if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Build cpp3d.exe
         run: |
           python -m pip install pyinstaller

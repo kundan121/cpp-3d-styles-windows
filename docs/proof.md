@@ -34,7 +34,22 @@ Command, in a fresh local clone: `python -B -m unittest discover -s tests`
 
 On `main` that is 20 of 22 passing; on `windows-support`, 22 of 22. Both `main` failures are `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` in `styles.py code`. The tests were not run on Linux or macOS. The documented `python3 tools/index.py` step was not run. The parent has no CI workflow (no `.github` folder), so no CI run is claimed.
 
-The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. `cpp3d.py` and the branch's `scripts/windows.py` are the same file.
+The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. At 60e5028, `cpp3d.py` and the branch's `scripts/windows.py` were the same file. Since babbe0c they differ in the module docstring and the `PROG` line only (see "After the code review").
+
+## After the code review (2026-12-16)
+
+Same PC and tools. `windows-support` is at babbe0c.
+
+| Check | Result |
+| --- | --- |
+| `cpp3d` tests with `CPP3D_CLANG` and `CPP3D_FFMPEG` set | 34 passed |
+| `cpp3d` tests without those two variables | 30 passed, 4 skipped |
+| Parent tests, `windows-support` | Ran 22 tests in 125.282s. OK |
+| `render --preview 76` of study 503 with `cpp3d.py`, and with the branch's `windows.py` from `skills/code-to-video-cpp` | both wrote `c-076.png` with the same SHA-256 |
+| Build-script reader, old and new, on the 255 `build.sh` files under the parent's `library/` | same flags and sources for all 255 |
+| `tools/release_check.py v0.1.0` against the branch's `windows.py` | exit 0 |
+
+The sweep, the whole films, the parent's tests on `main` and the fresh-clone runs were not repeated after these changes.
 
 ## Every study
 
