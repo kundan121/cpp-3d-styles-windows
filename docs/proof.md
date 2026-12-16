@@ -1,6 +1,27 @@
 # Proof
 
-All runs: 2026-12-16, one PC (Windows 11 Pro), parent commit 839fc738a85513fc7bd14fb36076029e3d6ac89f, clang from llvm-mingw 20261215 (ucrt, x86_64), FFmpeg with libx264 from a local folder, anaconda Python. Not a clean machine.
+- Date: 2026-12-16.
+- Parent commit: 839fc738a85513fc7bd14fb36076029e3d6ac89f (petergpt/cpp-3d-styles).
+- GPUs in this PC: two NVIDIA GeForce RTX 3090. Driver 621.47. The builds and renders run on the CPU; the GPUs are not used by `cpp3d`.
+- Tools: Windows 11 Pro, clang 23.1.8 (C++20) from llvm-mingw 20261215 (ucrt, x86_64), FFmpeg N-129398-gbfce5ca571-20261129 with libx264, Python 3.14.6 (anaconda).
+
+One PC, not a clean machine. Raw output of the re-run is in `audit.log`.
+
+## Re-run on a clean clone (2026-12-16)
+
+Fresh local clones of this repository (81c4215) and of the parent, on the same PC. Not a clean machine.
+
+| What | First run | Re-run |
+| --- | --- | --- |
+| Parent tests, `main` | 22 run, 1 failure, 1 error (404.6 s) | 22 run, 1 failure, 1 error (150.7 s) |
+| Parent tests, `windows-support` | 22 run, OK (278.3 s) | 22 run, OK (174.2 s) |
+| Sweep | 646 of 646 (1349 s) | 646 of 646 (1202 s), same SSIM for every study |
+| `cpp3d` tests | not recorded here | 16 passed |
+| Whole films | listed below | same codec, size and frame counts; 2 studies |
+
+Counts and scores match. The times differ by more than 10%. This PC also ran other programs; the load was not measured in the first run, so the cause of the difference is not established. No README claim rests on a time.
+
+The solo film was repeated with a different input program, written for the re-run. The single-frame results for study 554 and the first sweep's failures were not repeated.
 
 ## The parent's own tests
 
@@ -12,6 +33,8 @@ Command, in a fresh local clone: `python -B -m unittest discover -s tests`
 | `windows-support` (60e5028) | Ran 22 tests in 278.281s. OK |
 
 Both `main` failures are `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` in `styles.py code`. The tests were not run on Linux or macOS. The documented `python3 tools/index.py` step was not run. The parent has no CI workflow (no `.github` folder), so no CI run is claimed.
+
+The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. `cpp3d.py` and the branch's `scripts/windows.py` are the same file.
 
 ## Every study
 
@@ -28,7 +51,7 @@ SSIM against reference still: n=630 min=0.795 median=0.982 max=0.998
 
 SSIM compares the drawn frame with the parent's 512x288 still, for the 630 numbered studies. The second-subject studies have no still. Five studies are below 0.95: 554 (0.795), 411 (0.904), 406 (0.904), 415 (0.944), 449 (0.949). For 554, frame 66 (the still's frame) matches best of the eleven frames tried. The cause of the lower score is not known.
 
-The first sweep, before the last two fixes, failed for studies 168, 175, 182, 189 (stack overflow) and 196, 203, 210, 217 (name clash with `access`).
+The first sweep, before the last two fixes, failed for studies 168, 175, 182, 189 (stack overflow, exit status 3221225725) and 196, 203, 210, 217 (name clash with `access`).
 
 ## Whole films, from PowerShell through `cpp3d.cmd`
 

@@ -1,0 +1,57 @@
+Re-run of docs/proof.md on 2026-12-16, fresh local clones: sibling 81c4215, parent 839fc73 (main) and 60e5028 (windows-support).
+
+== parent main: python -B -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 22 tests in 150.692s
+
+FAILED (failures=1, errors=1)
+
+== parent windows-support: python -B -m unittest discover -s tests
+----------------------------------------------------------------------
+Ran 22 tests in 174.157s
+
+OK
+
+== sibling: python -B -m pytest -q -p no:cacheprovider (CPP3D_CLANG, CPP3D_FFMPEG, CPP3D_PARENT set)
+................                                                         [100%]
+16 passed in 5.12s
+
+== sibling: python -B tools/sweep.py --parent ../parent-main --work work/sweep --jobs 13 --minutes 28
+studies 646, tried 646, passed 646, failed 0, not tried 0; this run 1202 s
+SSIM against reference still: n=630 min=0.795 median=0.982 max=0.998
+Per study, compared with docs/sweep-results.jsonl: same 646 studies, 0 differences in SSIM.
+
+== whole films, PowerShell, cpp3d.cmd
+cpp3d 0.1.0
+ok      clang++: ...\tools\llvm\llvm-mingw-20261215-ucrt-x86_64\bin\clang++.exe
+ok      ffmpeg: D:\studio_media\tools\ffmpeg\bin\ffmpeg.exe
+ok      ffprobe: D:\studio_media\tools\ffmpeg\bin\ffprobe.exe
+ok      libx264
+...\audit\films\study-503
+...\audit\films\percussion
+src\126\scratch\c-076.png
+[preview] exit 0, 18 s
+...\audit\films\study-503\clips\126c.mp4 144 frames 5ebf445c6f44d96dc798b6aad1c3d60473ea78ea521581f60eaa8d850eb65f0c
+[full] exit 0, 417 s
+...\audit\films\study-503\short.mp4 24 frames d1471c2280b44c193084a786f05ed436fabd4610478f072b6fadb0e551a50040
+[short] exit 0, 117 s
+...\audit\films\study-503\shot.cpp:3:10: fatal error: 'furniture.hpp' file not found
+    3 | #include "furniture.hpp"
+      |          ^~~~~~~~~~~~~~~
+1 error generated.
+cpp3d: The C++ build failed in ...\audit\films\study-503
+[solo] exit 1, 2 s
+...\audit\films\percussion\transfer.mp4
+[second] exit 0, 181 s
+percussion\transfer.mp4 -> h264,1024,576,144
+study-503\short.mp4 -> h264,1024,576,24
+study-503\clips\126c.mp4 -> h264,1024,576,144
+
+[exited with code 0]
+
+The solo line above failed because the test input (library/second/134/shot.cpp) includes a header that
+study 503 does not have. Repeated with a small program written for the audit (a moving bar, bar.cpp):
+study-503\solo.mp4 24 frames, exit 0
+ffprobe: h264,1024,576,24
+
+== cpp3d.py against windows-support skills/code-to-video-cpp/scripts/windows.py: no difference (diff)
