@@ -57,3 +57,4 @@ Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in th
 - 2026-12-16 | Step B7 | BLOCKED BY Step B6 (needs a published release) and the owner's clean machine.
 - 2026-12-16 | Step 4.1 | Proof re-run on fresh local clones: parent tests, sibling tests (16 passed), sweep 646/646 with identical SSIM, films. Counts match; run times differ by more than 10% (other load on the PC; cause not established). Ticked.
 - 2026-12-16 | Step 4.2 | README.md and THIRD_PARTY.md written; LICENSE (MIT) already added, answer taken from START.md. Picture is a text transcript (docs/terminal.txt), not a screen recording. Ticked.
+- 2026-12-16 | Step 4.4 | docs/upstream-comment.md drafted, not posted. No issue asks for Windows support and the parent's README has no community list. Ticked.
