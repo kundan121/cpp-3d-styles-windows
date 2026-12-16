@@ -24,8 +24,8 @@ Per study, compared with docs/sweep-results.jsonl: same 646 studies, 0 differenc
 == whole films, PowerShell, cpp3d.cmd
 cpp3d 0.1.0
 ok      clang++: ...\tools\llvm\llvm-mingw-20261215-ucrt-x86_64\bin\clang++.exe
-ok      ffmpeg: D:\studio_media\tools\ffmpeg\bin\ffmpeg.exe
-ok      ffprobe: D:\studio_media\tools\ffmpeg\bin\ffprobe.exe
+ok      ffmpeg: ...\ffmpeg\bin\ffmpeg.exe
+ok      ffprobe: ...\ffmpeg\bin\ffprobe.exe
 ok      libx264
 ...\audit\films\study-503
 ...\audit\films\percussion

@@ -1,7 +1,7 @@
 PS> python cpp3d.py doctor
 ok      clang++: ...\llvm-mingw-20261215-ucrt-x86_64\bin\clang++.exe
-ok      ffmpeg: D:\studio_media\tools\ffmpeg\bin\ffmpeg.exe
-ok      ffprobe: D:\studio_media\tools\ffmpeg\bin\ffprobe.exe
+ok      ffmpeg: ...\ffmpeg\bin\ffmpeg.exe
+ok      ffprobe: ...\ffmpeg\bin\ffprobe.exe
 ok      libx264
 (exit 0)
 PS> python cpp3d.py --parent work\cpp-3d-styles extract 503 work\study-503
