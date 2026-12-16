@@ -56,3 +56,4 @@ Not tested: the full 144-frame render, `--solo` (needs the same stdout fix in th
 - 2026-12-16 | Step B6 | WAITING FOR OWNER: bucket/cpp3d.json written with placeholders YOU and SHA256_FROM_THE_WORKFLOW_LOG; not installable or tested yet. Field names checked (docs/sources.md).
 - 2026-12-16 | Step B7 | BLOCKED BY Step B6 (needs a published release) and the owner's clean machine.
 - 2026-12-16 | Step 4.1 | Proof re-run on fresh local clones: parent tests, sibling tests (16 passed), sweep 646/646 with identical SSIM, films. Counts match; run times differ by more than 10% (other load on the PC; cause not established). Ticked.
+- 2026-12-16 | Step 4.2 | README.md and THIRD_PARTY.md written; LICENSE (MIT) already added, answer taken from START.md. Picture is a text transcript (docs/terminal.txt), not a screen recording. Ticked.

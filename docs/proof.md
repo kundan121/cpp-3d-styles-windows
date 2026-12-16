@@ -32,7 +32,7 @@ Command, in a fresh local clone: `python -B -m unittest discover -s tests`
 | `main` (839fc73) | Ran 22 tests in 404.583s. FAILED (failures=1, errors=1) |
 | `windows-support` (60e5028) | Ran 22 tests in 278.281s. OK |
 
-Both `main` failures are `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` in `styles.py code`. The tests were not run on Linux or macOS. The documented `python3 tools/index.py` step was not run. The parent has no CI workflow (no `.github` folder), so no CI run is claimed.
+On `main` that is 20 of 22 passing; on `windows-support`, 22 of 22. Both `main` failures are `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` in `styles.py code`. The tests were not run on Linux or macOS. The documented `python3 tools/index.py` step was not run. The parent has no CI workflow (no `.github` folder), so no CI run is claimed.
 
 The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. `cpp3d.py` and the branch's `scripts/windows.py` are the same file.
 
@@ -63,6 +63,10 @@ The first sweep, before the last two fixes, failed for studies 168, 175, 182, 18
 | `render percussion` (study 113, second subject) | h264, 1024x576, 144 frames |
 
 Other whole films were not rendered.
+
+## Quick start
+
+`terminal.txt` is the transcript of `doctor`, `extract 503` and `render --preview 76` (which wrote `src\126\scratch\c-076.png`), run in a fresh local clone with a local clone of the parent in `work\cpp-3d-styles`. The `git clone` from GitHub in the README was not run as written.
 
 ## Not covered or not tested
 
