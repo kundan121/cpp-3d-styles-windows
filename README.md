@@ -31,7 +31,7 @@ python cpp3d.py render work\study-503 --preview 76
 
 The frame is `work\study-503\src\126\scratch\c-076.png`. Leave out `--preview 76` to render the film.
 
-This project has no published release or package yet, so run it from source.
+[Release v0.1.0](https://github.com/kundan121/cpp-3d-styles-windows/releases/tag/v0.1.0) has `cpp3d.exe`, built by GitHub Actions. The exe has only been started there with `--version`; it has not been used to render, so running from source is the tested way.
 
 ## Proof
 
@@ -43,7 +43,7 @@ From [docs/proof.md](docs/proof.md): 2026-12-16, one Windows 11 PC, parent commi
 | SSIM of the numbered studies' frames against the parent's stills | minimum 0.795, median 0.982 |
 | Whole films | rendered for studies 503 and 113 only |
 | Parent's own tests, unchanged `main` | 20 of 22 pass |
-| Parent's own tests, local branch `windows-support` (not published) | 22 of 22 pass |
+| Parent's own tests, local branch `windows-support` (on the [fork](https://github.com/kundan121/cpp-3d-styles/tree/windows-support)) | 22 of 22 pass |
 
 A "pass" in the first row means a frame of the right size was written. It does not mean the whole film was rendered.
 
@@ -52,7 +52,7 @@ A "pass" in the first row means a frame of the right size was written. It does n
 It does not build the longer films in the parent's `films/` folder, and the `--control` option is not tested.
 No person has judged whether the pictures or films look right.
 It was run on one PC with one compiler, not on a clean Windows account or on ARM64.
-The release workflow, `cpp3d.exe` and the Scoop manifest in this folder are drafts that have never run.
+The release workflow has run once (v0.1.0: 30 tests passed, 4 skipped on the runner). Rendering with `cpp3d.exe` and installing with the Scoop manifest are untested.
 
 ## Troubleshooting
 
