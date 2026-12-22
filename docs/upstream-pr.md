@@ -4,7 +4,7 @@
 
 **Text:**
 
-On Windows the render quick-start fails. From PowerShell, `bash run.sh` starts the WSL launcher. From Git Bash, the frame is corrupted because stdout is in text mode.
+On Windows the render quick-start fails. From PowerShell, `bash run.sh` starts the WSL launcher. From Git Bash, the frame is corrupted because stdout is in text mode (also reported in #5; this branch fixes it for studies built through `windows.py`, not for a manual build).
 
 This branch adds `skills/code-to-video-cpp/scripts/windows.py`, which does the steps of `build.sh` and `run.sh` natively, and runs your `print_study.py` unchanged. No study source and no build script changes. The one edit to an existing file is two lines in `styles.py`, guarded by `sys.platform == "win32"`.
 

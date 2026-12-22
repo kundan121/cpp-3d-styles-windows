@@ -93,3 +93,7 @@ The shortlist has no other row with five "yes" answers, so there is no next cand
 ## Owner override (2026-12-16)
 
 The owner was asked in chat and chose to build despite the NO-GO above. The finding does not change: 0 issues ask for Windows support.
+
+## Update (2026-12-22)
+
+Issue https://github.com/petergpt/cpp-3d-styles/issues/5, opened 2026-12-17 by another user, reports the Windows stdout corruption. That is 1 issue; Step 2.2 asks for at least 3. Parent main is now 21d98c1 (adds a film and docs; no file under library/ changed).
