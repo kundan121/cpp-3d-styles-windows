@@ -30,15 +30,15 @@ Command, in a fresh local clone: `python -B -m unittest discover -s tests`
 | Branch | Result on Windows |
 | --- | --- |
 | `main` (839fc73) | Ran 22 tests in 404.583s. FAILED (failures=1, errors=1) |
-| `windows-support` (60e5028) | Ran 22 tests in 278.281s. OK |
+| `windows-support` (95add2d) | Ran 22 tests in 278.281s. OK |
 
 On `main` that is 20 of 22 passing; on `windows-support`, 22 of 22. Both `main` failures are `UnicodeEncodeError: 'charmap' codec can't encode character '\u2192'` in `styles.py code`. The tests were not run on Linux or macOS. The documented `python3 tools/index.py` step was not run. The parent has no CI workflow (no `.github` folder), so no CI run is claimed.
 
-The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. At 60e5028, `cpp3d.py` and the branch's `scripts/windows.py` were the same file. Since babbe0c they differ in the module docstring and the `PROG` line only (see "After the code review").
+The only change `windows-support` makes to an existing parent file is 2 lines in `styles.py`. At 95add2d, `cpp3d.py` and the branch's `scripts/windows.py` were the same file. Since 5d216b9 they differ in the module docstring and the `PROG` line only (see "After the code review").
 
 ## After the code review (2026-12-16)
 
-Same PC and tools. `windows-support` is at babbe0c.
+Same PC and tools. `windows-support` is at 5d216b9.
 
 | Check | Result |
 | --- | --- |

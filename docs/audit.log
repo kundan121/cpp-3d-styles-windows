@@ -1,4 +1,4 @@
-Re-run of docs/proof.md on 2026-12-16, fresh local clones: sibling 81c4215, parent 839fc73 (main) and 60e5028 (windows-support).
+Re-run of docs/proof.md on 2026-12-16, fresh local clones: sibling 81c4215, parent 839fc73 (main) and 95add2d (windows-support).
 
 == parent main: python -B -m unittest discover -s tests
 ----------------------------------------------------------------------

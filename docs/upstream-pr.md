@@ -17,13 +17,13 @@ You need a `clang++` with C++20 (tested: llvm-mingw 20261215) and FFmpeg with li
 
 | Commit | Error it fixes | Cause |
 | --- | --- | --- |
-| 182a774 | `execvpe(/bin/bash) failed: No such file or directory` | No Bash |
-| 7f4b7e7 | `Incorrect RGB byte count at frame 76` | Text-mode stdout |
-| 67744f5 | `libunwind.dll: cannot open shared object file` | Compiler runtime DLL; now linked statically |
-| 0d16b92 | `UnicodeEncodeError ... '\u2192'` | cp1252 on redirected output |
-| f8d6a55 | exit status 3221225725 | 1 MiB default stack; now 8 MiB |
-| 60e5028 | `redefinition of 'access'` | POSIX names in Windows headers; `-DNO_OLDNAMES` |
-| babbe0c | `No styles.py in ...\code-to-video-cpp` | Lookup commands did not look beside the script. Also: messages name the command that was started, `--ffmpeg-dir` may name `ffmpeg.exe`, and every command on a `build.sh` line is checked |
+| 5f253f3 | `execvpe(/bin/bash) failed: No such file or directory` | No Bash |
+| 496238a | `Incorrect RGB byte count at frame 76` | Text-mode stdout |
+| 4ad8c63 | `libunwind.dll: cannot open shared object file` | Compiler runtime DLL; now linked statically |
+| 6ea45cb | `UnicodeEncodeError ... '\u2192'` | cp1252 on redirected output |
+| 1b0a541 | exit status 3221225725 | 1 MiB default stack; now 8 MiB |
+| 95add2d | `redefinition of 'access'` | POSIX names in Windows headers; `-DNO_OLDNAMES` |
+| 5d216b9 | `No styles.py in ...\code-to-video-cpp` | Lookup commands did not look beside the script. Also: messages name the command that was started, `--ffmpeg-dir` may name `ffmpeg.exe`, and every command on a `build.sh` line is checked |
 
 **Tests** (`python -B -m unittest discover -s tests` on Windows, parent 839fc73): before, 22 run, 1 failure and 1 error; after, 22 run, OK. Not run on Linux or macOS.
 
